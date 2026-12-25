@@ -10,11 +10,17 @@ import Badge from '@mui/material/Badge';
 import MenuItem from '@mui/material/MenuItem';
 import Menu from '@mui/material/Menu';
 import MenuIcon from '@mui/icons-material/Menu';
-import SearchIcon from '@mui/icons-material/Search';
-import AccountCircle from '@mui/icons-material/AccountCircle';
-import MailIcon from '@mui/icons-material/Mail';
+import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import MoreIcon from '@mui/icons-material/MoreVert';
+import {
+  Drawer,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText
+} from "@mui/material";
+
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { BASE_URL } from '../utils/constants';
@@ -22,6 +28,8 @@ import { useState } from 'react';
 import { useEffect } from 'react';
 import { Alert, Avatar } from '@mui/material';
 import { useSelector } from 'react-redux';
+import api from '../utils/axios';
+import appStore from '../utils/appStore';
 
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -69,9 +77,12 @@ export default function Navbar() {
   const [isShowAlert, setIsShowAlert] = useState(false);
   const isMenuOpen = Boolean(anchorEl);
   const isMobileMenuOpen = Boolean(mobileMoreAnchorEl);
+  const [open, setOpen] = useState(false);
+  const { unreadCount } = useSelector((store) => store.notification);
 
-  const user = useSelector((store)=> store?.user?.user);
+  const { data: user, loading, error } = useSelector((store) => store?.user);
 
+  console.log('unreadCount', unreadCount);
   const navigate = useNavigate();
 
   const handleProfileMenuOpen = (event) => {
@@ -92,13 +103,25 @@ export default function Navbar() {
   };
   const handleLogout = async () => {
     try {
-      const res = await axios.post(BASE_URL + "/logout", {}, { withCredentials: true });
+      const res = await api.post("/logout", {});
       if (res.status === 200) {
         setIsShowAlert(true);
         navigate("/");
       }
     } catch (err) {
       console.log(err)
+    }
+  }
+  const handleItemClick = (value) => {
+    setOpen(false);
+    if (value === "Feed") {
+      navigate("/user/feed");
+    }
+    if (value === "Connections") {
+      navigate("/user/connections");
+    }
+    if (value === "Pending Requests") {
+      navigate("/user/requests");
     }
   }
   useEffect(() => {
@@ -152,20 +175,24 @@ export default function Navbar() {
       onClose={handleMobileMenuClose}
     >
       <MenuItem>
-        <IconButton size="large" aria-label="show 4 new mails" color="inherit">
-          <Badge badgeContent={4} color="error">
-            <MailIcon />
+        <IconButton
+          size="large"
+          aria-label="Connection requests"
+          color="inherit"
+        >
+          <Badge badgeContent={unreadCount} color="error">
+            <PersonAddAlt1Icon />
           </Badge>
         </IconButton>
-        <p>Messages</p>
+        <p>Requests</p>
       </MenuItem>
       <MenuItem>
         <IconButton
           size="large"
-          aria-label="show 17 new notifications"
+          aria-label="new notifications"
           color="inherit"
         >
-          <Badge badgeContent={17} color="error">
+          <Badge badgeContent={unreadCount} color="error">
             <NotificationsIcon />
           </Badge>
         </IconButton>
@@ -197,6 +224,7 @@ export default function Navbar() {
               color="inherit"
               aria-label="open drawer"
               sx={{ mr: 2 }}
+              onClick={() => setOpen(true)}
             >
               <MenuIcon />
             </IconButton>
@@ -208,28 +236,23 @@ export default function Navbar() {
             >
               DevTinder
             </Typography>
-            <Search>
-              <SearchIconWrapper>
-                <SearchIcon />
-              </SearchIconWrapper>
-              <StyledInputBase
-                placeholder="Search…"
-                inputProps={{ 'aria-label': 'search' }}
-              />
-            </Search>
             <Box sx={{ flexGrow: 1 }} />
             <Box sx={{ display: { xs: 'none', md: 'flex' } }}>
-              <IconButton size="large" aria-label="show 4 new mails" color="inherit">
-                <Badge badgeContent={4} color="error">
-                  <MailIcon />
+              <IconButton
+                size="large"
+                aria-label="Connection requests"
+                color="inherit"
+              >
+                <Badge badgeContent={unreadCount} color="error">
+                  <PersonAddAlt1Icon />
                 </Badge>
               </IconButton>
               <IconButton
                 size="large"
-                aria-label="show 17 new notifications"
+                aria-label="New notifications"
                 color="inherit"
               >
-                <Badge badgeContent={17} color="error">
+                <Badge badgeContent={0} color="error">
                   <NotificationsIcon />
                 </Badge>
               </IconButton>
@@ -266,6 +289,23 @@ export default function Navbar() {
         {renderMobileMenu}
         {renderMenu}
       </Box>
+      <Drawer
+        anchor="left"
+        open={open}
+        onClose={() => setOpen(false)}
+      >
+        <List sx={{ width: 250 }}>
+
+          {["Feed", "Connections", "Pending Requests"].map((item) => (
+            <ListItem key={item} disablePadding>
+              <ListItemButton onClick={() => handleItemClick(item)}>
+                <ListItemText primary={item} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+
+        </List>
+      </Drawer>
       <div>
         {isShowAlert && <Alert
           severity="success"

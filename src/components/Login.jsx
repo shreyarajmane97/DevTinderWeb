@@ -1,10 +1,8 @@
 import {Alert,Paper,Button,TextField,Box} from "@mui/material"
 import { useState ,useEffect } from 'react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { BASE_URL } from '../utils/constants';
 import { useDispatch } from 'react-redux';
-import { addUser } from '../utils/userSlice';
+import api from "../utils/axios";
 
 export default function Login() {
     const [emailId, setEmail] = useState("ssr@gmail.com");
@@ -47,9 +45,8 @@ export default function Login() {
             return
         }
         try {
-            const res = await axios.post(BASE_URL + "/login", { emailId, password }, { withCredentials: true });
+            const res = await api.post("/login", { emailId, password });
             if (res.status === 200) {
-                dispatch(addUser(res.data));
                 navigate("/user/feed");
                 setAlertMessage("Login Successful!");
                 setAlertSeverity("success");
@@ -67,6 +64,9 @@ export default function Login() {
     }
     const handleEmailChange = (event) => {
         setEmail(event.target.value);
+    }
+    const handleSignUp=()=>{
+        navigate("/signUp");
     }
     return (
         <div style={{
@@ -112,13 +112,17 @@ export default function Login() {
                         error={Boolean(passwordError)}
                         helperText={passwordError}
                     />
-
+                    <div>
                     <Button type="button" variant="contained" onClick={handleLogin}>
                         Login
                     </Button>
+                    <Button type="button" variant="contained" onClick={handleSignUp}>
+                        Sign Up
+                    </Button>
+                    </div>
                 </Box>
             </Paper>
-            <div>
+            <div> 
                     {isShowAlert && <Alert
                         severity={alertSeverity}
                         onClose={() => setShowAlert(false)}

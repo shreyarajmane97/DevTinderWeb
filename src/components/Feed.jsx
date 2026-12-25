@@ -3,13 +3,14 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { BASE_URL } from "../utils/constants";
 import  UserCard  from "./UserCard";
+import api from "../utils/axios";
 
 
 export default function Feed() {
     const [userFeed, setUserFeed] = useState([]);
     const fetchUserFeed = async () => {
             try {
-                const res = await axios.get(BASE_URL + "/feed", { withCredentials: true })
+                const res = await api.get("/feed")
                 if (res.status === 200) {
                     console.log(res.data);
                     setUserFeed(res.data);

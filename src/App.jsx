@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 // import heroImg from './assets/hero.png'
 // import reactLogo from './assets/react.svg'
 // import viteLogo from './assets/vite.svg'
@@ -6,12 +6,67 @@ import './App.css'
 import Navbar from './components/Navbar'
 import Login from './components/Login'
 import { Outlet } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { fetchUser } from './utils/userSlice'
+import { fetchUnreadCount } from './utils/notificationSlice'
+import socket from "./utils/socket";
+
 
 function App() {
+  const dispatch = useDispatch();
+  const user = useSelector((store) => store.user.data);
+
+  useEffect(() => {
+    dispatch(fetchUser());
+  }, [dispatch])
+
+  useEffect(()=>{
+    if(user){
+      dispatch(fetchUnreadCount())
+    }
+  },[user,dispatch])
+
+  useEffect(() => {
+    if (!user) {
+      socket.disconnect();
+      return;
+    }
+
+    const handleNewRequest = (data) => {
+      console.log("New request received:", data);
+      dispatch(fetchUnreadCount());
+    };
+    const handleRequestAccept=(data)=>{
+      console.log("accepted req",data);
+    }
+    const handleConnectError = (error) => {
+      if (
+        error.message === "Authentication required" ||
+        error.message === "Invalid or expired token"
+      ) {
+        dispatch(removeUser());
+        router.navigate("/");
+      }
+    };
+
+    socket.on("newRequest", handleNewRequest);
+    socket.on("requestAccepted",handleRequestAccept);
+    socket.on("connect_error", handleConnectError);
+    socket.connect();
+
+    return () => {
+      socket.off("newRequest", handleNewRequest);
+      socket.off("requestAccepted",handleRequestAccept);
+      socket.off("connect_error", handleConnectError);
+      socket.disconnect();
+    };
+
+  }, [user, dispatch]);
+
   return (
     <>
-       <Navbar/>
-       <Outlet/>
+      <Navbar />
+      <Outlet />
     </>
   )
 }
@@ -19,7 +74,7 @@ function App() {
 export default App
 
 
-  {/* <section id="center">
+{/* <section id="center">
         <div className="hero">
           <img src={heroImg} className="base" width="170" height="179" alt="" />
           <img src={reactLogo} className="framework" alt="React logo" />

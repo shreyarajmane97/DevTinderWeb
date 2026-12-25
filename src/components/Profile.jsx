@@ -4,17 +4,18 @@ import { useEffect, useState } from 'react';
 import { useSelector } from "react-redux";
 import { BASE_URL } from "../utils/constants"
 import { useNavigate } from "react-router-dom";
+import api from "../utils/axios";
 
 export default function Profile() {
-    const user = useSelector((store) => store.user);
+    const user = useSelector((store) => store.user?.data);
 
-    const [firstName, setFirstName] = useState(user ? user.user.firstName : '');
-    const [lastName, setLastName] = useState(user ? user.user.lastName : '');
-    const [age, setAge] = useState(user ? user.user.age : '');
-    const [gender, setGender] = useState(user ? user?.user?.gender : "Female");
-    const [photoUrl, setPhotoUrl] = useState(user ? user.user.photoUrl : '');
-    const [skills, setSkills] = useState(user ? user.user.skills : '');
-    const [about, setAbout] = useState(user ? user.user.about : '');
+    const [firstName, setFirstName] = useState(user ? user?.firstName : '');
+    const [lastName, setLastName] = useState(user ? user?.lastName : '');
+    const [age, setAge] = useState(user ? user?.age : '');
+    const [gender, setGender] = useState(user ? user?.gender : "Female");
+    const [photoUrl, setPhotoUrl] = useState(user ? user?.photoUrl : '');
+    const [skills, setSkills] = useState(user ? user?.skills : '');
+    const [about, setAbout] = useState(user ? user?.about : '');
 
     const [isShowAlert, setIsShowAlert] = useState(false);
 
@@ -53,7 +54,7 @@ export default function Profile() {
                 "about": about
             }
             console.log(firstName, lastName, age, gender, photoUrl, skills, about);
-            const res = await axios.patch(BASE_URL + "/profile/edit", data, { withCredentials: true });
+            const res = await api.patch("/profile/edit", data);
             if (res.status === 200) {
                 setIsShowAlert(true);
                 navigate("/user/feed");

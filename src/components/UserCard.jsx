@@ -1,12 +1,12 @@
 import { Card, Button, Alert } from '@mui/material';
 import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
-import Typography from '@mui/material/Typography';
 import CardActionArea from '@mui/material/CardActionArea';
 import axios from 'axios';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { BASE_URL } from '../utils/constants';
+import api from '../utils/axios';
 
 const UserCard = ({ user,onRequestSent }) => {
     const { firstName, lastName, age, gender, photoUrl, about, skills } = user;
@@ -17,7 +17,7 @@ const UserCard = ({ user,onRequestSent }) => {
 
     const handleIntrested = async (toUserId) => {
         try {
-            const res = await axios.post(BASE_URL + "/request/send/" + "interested" + "/" + toUserId, {}, { withCredentials: true });
+            const res = await api.post("/request/send/" + "interested" + "/" + toUserId, {});
             if (res.status === 200) {
                 setAlertSeverity("success");
                 setAlertMessage("Request sent successfully!");
@@ -31,7 +31,7 @@ const UserCard = ({ user,onRequestSent }) => {
     }
     const handleIgnore = async (toUserId) => {
         try {
-            const res = await axios.post(BASE_URL+"/request/send/"+"ignored" + "/" + toUserId,{}, { withCredentials: true });
+            const res = await api.post("/request/send/"+"ignored" + "/" + toUserId,{});
             if (res.status === 200) {
                 setAlertSeverity("success");
                 setAlertMessage("Request ignored successfully!");
@@ -68,7 +68,7 @@ const UserCard = ({ user,onRequestSent }) => {
                         component="img"
                         height="340"
                         image={user.photoUrl}
-                        alt="green iguana"
+                        alt="image"
                     />
                     <CardContent>
                         <div style={{ fontSize: "25px" }}>
